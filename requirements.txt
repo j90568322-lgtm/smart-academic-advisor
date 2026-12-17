@@ -1,0 +1,13 @@
+flask
+flask-cors
+google-genai
+gunicorn
+Flask-SQLAlchemy
+Werkzeug
+numpy
+sentence-transformers
+psycopg2-binary
+openpyxl
+python-docx
+pypdf
+pytesseract
