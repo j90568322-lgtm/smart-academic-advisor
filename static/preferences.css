@@ -1,0 +1,52 @@
+/* Theme/language toggle controls (all pages).
+   Mounted inside the page <header> when one exists so they never cover
+   the chat input or send button; pages without a header (admin login,
+   reset password) get a small fixed bar at the top corner. */
+#advisor-prefs {
+  display: flex;
+  gap: 8px;
+  flex: 0 0 auto;
+  align-items: center;
+}
+#advisor-prefs.advisor-prefs-floating {
+  position: fixed;
+  top: 14px;
+  inset-inline-end: 14px;
+  z-index: 10000;
+}
+header #advisor-prefs {
+  position: static;
+  margin-inline-start: auto;
+}
+#advisor-prefs button {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #e3e8ef);
+  background: var(--surface, #ffffff);
+  color: var(--text, #14213d);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+#advisor-prefs button:hover { border-color: var(--accent, #2563eb); }
+html[data-theme="dark"] #advisor-prefs button {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+@media (max-width: 768px) {
+  #advisor-prefs { gap: 6px; }
+  #advisor-prefs button { min-width: 40px; height: 40px; padding: 0 8px; }
+  /* Keep the header on one line at phone widths: the brand may shrink
+     and ellipsize instead of pushing the toggles off-screen. */
+  header .logo, header .header-logo, header .brand { min-width: 0; }
+  header .logo-title, header .brand {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+}
+@media print { #advisor-prefs { display: none !important; } }

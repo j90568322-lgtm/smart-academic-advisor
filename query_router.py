@@ -62,8 +62,10 @@ def _route_once(message, slug, student, extra_chunks):
     ordered = [("registration", lambda: route_registration.answer(message, slug, student)),
                ("lookup", lambda: route_lookup.answer(
                    message, slug,
-                   student_spec=(student or {}).get("specialization")))]
-    if route_lookup.find_courses(message, slug) or route_lookup.is_listing(message, slug):
+                   student_spec=(student or {}).get("specialization"),
+                   student_year=(student or {}).get("current_year") or 0,
+                   student_term=(student or {}).get("current_term") or ""))]
+    if route_lookup.find_courses(message, slug) or route_lookup.is_listing(message, slug, student):
         ordered.reverse()
     for name, fn in ordered:
         reply = fn()
@@ -85,12 +87,12 @@ def _last_user_message(history):
     return None
 
 
-def _join_with_previous(prev, message, slug):
+def _join_with_previous(prev, message, slug, student=None):
     """Message to route again for a follow-up, or None if the previous turn was not routable."""
     courses = route_lookup.find_courses(prev, slug)
     if courses and not route_lookup.find_courses(message, slug):
         return " ".join(c["code"] for c in courses[:2]) + " " + message      # "طب ومتطلباتها؟" -> CSC124 ...
-    if route_lookup.is_listing(prev, slug):
+    if route_lookup.is_listing(prev, slug, student):
         # A follow-up naming a NEW level/semester replaces the old one.
         # Joining the texts verbatim («اي مواد سنه اولى» + «و تانيه؟»)
         # made the listing parser take the FIRST level it saw and repeat
@@ -103,7 +105,9 @@ def _join_with_previous(prev, message, slug):
                 joined += f" ترم {route_lookup._ORD_WORD[new_sem]}"
             return joined
         if new_sem:
-            prev_level = route_lookup.listing_level_of(prev)
+            prev_level = route_lookup.listing_level_of(
+                prev, (student or {}).get("current_year") or 0,
+                (student or {}).get("current_term") or "")
             if prev_level:
                 return (f"مواد سنة {route_lookup._ORD_WORD[prev_level]} "
                         f"ترم {route_lookup._ORD_WORD[new_sem]}")
@@ -121,7 +125,7 @@ def route(message, slug, student=None, extra_chunks=None, history=None):
     words = len(norm(message).split())
     if history and words <= _MAX_FOLLOWUP_WORDS and _FOLLOWUP.search(norm(message)):
         prev = _last_user_message(history)
-        joined = _join_with_previous(prev, message, slug) if prev else None
+        joined = _join_with_previous(prev, message, slug, student) if prev else None
         if joined:
             again = _route_once(joined, slug, student, extra_chunks)
             if again and again["route"] in ("registration", "lookup"):

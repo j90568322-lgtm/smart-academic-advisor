@@ -189,7 +189,8 @@ def admissions_chat():
     try:
         from blueprints.chat import visitor_reply
         reply = visitor_reply(message, faculty,
-                              history=data.get("history"))
+                              history=data.get("history"),
+                              lang=data.get("lang"))
     except Exception as e:
         print(f"[admissions] visitor gemini failed: {e}", flush=True)
         reply = None

@@ -1043,7 +1043,7 @@ async function sendMessage() {
         const res = await fetch(API_BASE + "/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message: text, session_id: SESSION_ID })
+            body: JSON.stringify({ message: text, session_id: SESSION_ID, lang: (window.ADVISOR_PREFS || {}).lang || "ar" })
         });
 
         if (res.status === 401) {
